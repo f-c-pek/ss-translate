@@ -1,40 +1,41 @@
-# Canlı Translate
+# SS Translate
 
-Mac’te bir videoyu durdurun, görseldeki yazıyı veya taranmış bir PDF’in bir bölümünü seçin. Canlı Translate metni okuyup çeviriyi imlecin yanında gösterir.
+Translate text you can see but can’t select. SS Translate is a macOS menu bar app that reads a region of your screen and opens an editable translation next to your cursor.
 
-<img src="panel.png" width="420" alt="Canlı Translate panelinde Merhaba dünya ifadesinin İngilizce çevirisi ve dil değiştirme düğmesi">
+<img src="panel.png" width="420" alt="SS Translate showing the English phrase “I’ll give it a shot.” and its Turkish translation “Deneyeceğim.”">
 
-## Kullanım
+## Try it with a paused video
 
-1. Türkçe Q klavyede **⌘ + "** tuşlarına basın veya menü çubuğundan **Alan seç ve çevir** seçeneğini açın.
-2. Metnin çevresine bir dikdörtgen çizin. Fareyi bıraktığınızda uygulama tek kare alır.
-3. Üst alandaki metni düzenleyin. Alttaki çeviri yazmayı bıraktığınızda güncellenir. **⇄** düğmesi çeviriyi kaynak alana taşır ve dilleri değiştirir.
+1. Press **⌘ + "** on a Turkish Q keyboard, or choose **Select area and translate** from the menu bar.
+2. Drag around a subtitle and release. The app captures one frame and displays the original text above the translation.
+3. Edit the original to try a different phrase. Change *I’ll give it a shot* to *We gave it a shot* and listen to both versions using the speaker button.
 
-İki alanda da kopyalama ve dinleme düğmeleri bulunur. Üstteki tutamaç paneli taşır. Sol üstteki düğmeler paneli ekranın iki kenarından birine yerleştirir. **Esc** seçimi iptal eder veya paneli kapatır.
+Use **⇄** to move the translation into the editor and reverse the language pair. Each text has its own copy button. Drag the top handle to move the panel, use the corner buttons to dock it on either side, or press **Esc** to dismiss it.
 
-## Kaynaktan kurulum
+## Build and run
 
-macOS 26 veya üzeri, macOS 26 veya daha yeni SDK içeren Xcode Command Line Tools ve yüklü Türkçe ile İngilizce çeviri paketleri gerekir. Uygulama Apple Silicon üzerinde macOS 27.3 ile derlendi.
+You’ll need macOS 26 or later, Xcode Command Line Tools with the macOS 26 SDK or newer, and the English and Turkish translation packs installed on your Mac. The build has been tested on Apple silicon running macOS 27.3.
 
-Geliştirici araçları eksikse Terminal’de `xcode-select --install` çalıştırın. Kurulum tamamlanınca şu komutları kullanın.
+If the developer tools are missing, run `xcode-select --install` and wait for installation to finish. Then run the following commands in Terminal.
 
 ```bash
-git clone https://github.com/fikricanpek-ops/canli-translate.git
-cd canli-translate
+git clone https://github.com/fikricanpek-ops/ss-translate.git
+cd ss-translate
 bash build.sh
-open ".build/Canlı Translate.app"
+open ".build/SS Translate.app"
 ```
 
-Uygulama menü çubuğunda çalışır. Derleme betiği uygulamayı yerel olarak imzalar. Önceki bir sürüm açıksa güncellemeden önce menüden çıkın ve aynı konumdaki uygulamayı yeniden derleyin.
+Look for the translation icon in the menu bar. The build script signs the app locally. Quit any previous version before launching a new build to avoid shortcut conflicts.
 
-## İzinler ve gizlilik
+## Screen access and privacy
 
-macOS sorarsa **Sistem Ayarları → Gizlilik ve Güvenlik → Ekran ve Sistem Sesi Kaydı** bölümünden uygulamaya izin verin. Alternatif olarak menüdeki **macOS ile ekran seç ve çevir** seçeneğini kullanın. Yerel imza yeniden derlemede değişebildiği için macOS tekrar izin isteyebilir.
+When prompted, allow SS Translate in **System Settings → Privacy & Security → Screen & System Audio Recording**. You can also choose **Choose a display with macOS** from the app menu. Rebuilding the app changes its local signature, so macOS may ask again.
 
-ScreenCaptureKit tek kare alır. Vision metni bellekte okur. Apple Translation, Mac’te yüklü dil paketlerini kullanır. Uygulama ekran görüntüsünü dosyaya kaydetmez ve harici bir çeviri servisine göndermez.
+ScreenCaptureKit captures the selection once. Vision reads the image in memory, and Apple Translation uses installed language packs. The app does not save screenshots or send text to a third-party translation service.
 
-## Bilinen sınırlamalar
+## Troubleshooting
 
-- Kısayol Türkçe Q klavye için fiziksel tuş kodu 10 ile tanımlıdır. Başka klavye düzenlerinde menüyü kullanın.
-- Türkçe algılanan metin İngilizceye, diğer diller Türkçeye çevrilir. Çok kısa metinlerde dil tahmini yanılabilir. Desteklenmeyen veya kurulu olmayan dil çiftlerinde çeviri başarısız olabilir.
-- Küçük yazılarda görüntüyü büyütüp yalnızca metni seçmek tanımayı kolaylaştırır.
+- **Shortcut doesn’t work** — The shortcut uses physical key code 10. On other keyboard layouts, use the menu bar command.
+- **Wrong language** — The app translates Turkish into English and other detected languages into Turkish. Short phrases can be ambiguous. Use the swap button to reverse the current pair.
+- **Translation unavailable** — Check that the language pair is supported and that both language packs are installed.
+- **Missing words** — Zoom in and select just the text. You can correct recognition errors in the upper field.

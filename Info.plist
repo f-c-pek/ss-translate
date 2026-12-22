@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Canlı Translate</string>
+	<string>SS Translate</string>
 	<key>CFBundleExecutable</key>
-	<string>Canlı Translate</string>
+	<string>SS Translate</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.canlitranslate.screen</string>
+	<string>local.sstranslate.screen</string>
 	<key>CFBundleName</key>
-	<string>Canlı Translate</string>
+	<string>SS Translate</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

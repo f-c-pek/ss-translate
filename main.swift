@@ -41,7 +41,7 @@ struct ResultView: View {
     editing = true
   }
   func name(_ id: String) -> String {
-    Locale(identifier: "tr").localizedString(forIdentifier: id) ?? id
+    Locale(identifier: "en").localizedString(forIdentifier: id) ?? id
   }
   func icon(_ symbol: String, _ hint: String, _ action: @escaping () -> Void) -> some View {
     Button(action: action) {
@@ -53,38 +53,38 @@ struct ResultView: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 3) {
-        icon("rectangle.lefthalf.inset.filled", "Sol kenara taşı") { delegate.dock(false) }
-        icon("rectangle.righthalf.inset.filled", "Sağ kenara taşı") { delegate.dock(true) }
+        icon("rectangle.lefthalf.inset.filled", "Move to left edge") { delegate.dock(false) }
+        icon("rectangle.righthalf.inset.filled", "Move to right edge") { delegate.dock(true) }
         ZStack {
           Capsule().fill(.secondary.opacity(0.38)).frame(width: 48, height: 5)
-          DragArea().help("Taşımak için sürükle")
+          DragArea().help("Drag to move")
         }.frame(maxWidth: .infinity)
-        icon("viewfinder", "Yeni alan seç") { delegate.capture() }
-        icon("xmark", "Kapat") { delegate.window.orderOut(nil) }
+        icon("viewfinder", "Select another area") { delegate.capture() }
+        icon("xmark", "Close") { delegate.window.orderOut(nil) }
       }.foregroundStyle(.secondary).frame(height: 40).padding(.horizontal, 12)
       HStack(spacing: 0) {
         Text(name(source)).frame(maxWidth: .infinity)
         Button(action: swap) {
           Image(systemName: "arrow.left.arrow.right").font(.system(size: 16, weight: .semibold))
             .frame(width: 40, height: 32).background(.blue.opacity(0.12), in: Capsule())
-        }.buttonStyle(.plain).foregroundStyle(.blue).help("Dilleri değiştir")
+        }.buttonStyle(.plain).foregroundStyle(.blue).help("Swap languages")
         Text(name(lang)).foregroundStyle(.blue).frame(maxWidth: .infinity)
       }.font(.system(size: 16, weight: .semibold)).padding(.bottom, 12)
       VStack(spacing: 4) {
         ZStack(alignment: .topLeading) {
           if input.isEmpty {
-            Text("Çevirmek için yaz…").foregroundStyle(.secondary).padding(.leading, 5)
+            Text("Type to translate…").foregroundStyle(.secondary).padding(.leading, 5)
           }
           TextEditor(text: $input).focused($editing).scrollContentBackground(.hidden)
             .focusEffectDisabled().scrollIndicators(.hidden)
         }.font(.system(size: 18)).frame(maxHeight: .infinity)
         HStack(spacing: 6) {
-          icon("speaker.wave.2", "Kaynağı dinle") { delegate.speak(input, source) }.disabled(
+          icon("speaker.wave.2", "Listen to original") { delegate.speak(input, source) }.disabled(
             input.isEmpty)
-          icon(copied == 1 ? "checkmark" : "doc.on.doc", "Kaynağı kopyala") { copy(input, 1) }
+          icon(copied == 1 ? "checkmark" : "doc.on.doc", "Copy original") { copy(input, 1) }
             .disabled(input.isEmpty)
           Spacer()
-          icon("xmark.circle.fill", "Metni temizle") {
+          icon("xmark.circle.fill", "Clear text") {
             input = ""
             editing = true
           }.disabled(input.isEmpty)
@@ -101,7 +101,7 @@ struct ResultView: View {
             if !error.isEmpty {
               Text(error).font(.callout).foregroundStyle(.secondary)
             } else if input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-              Text("Çeviri").foregroundStyle(.secondary)
+              Text("Translation").foregroundStyle(.secondary)
             } else if waiting {
               ProgressView().controlSize(.small)
             } else {
@@ -110,14 +110,15 @@ struct ResultView: View {
           }.font(.system(size: 20, weight: .medium)).frame(maxWidth: .infinity, alignment: .leading)
         }.scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize).frame(maxHeight: .infinity)
         HStack {
-          icon("speaker.wave.2.fill", "Çeviriyi dinle") { delegate.speak(output, lang) }.disabled(
-            output.isEmpty)
+          icon("speaker.wave.2.fill", "Listen to translation") { delegate.speak(output, lang) }
+            .disabled(
+              output.isEmpty)
           Spacer()
           Button {
             copy(output, 2)
           } label: {
             Label(
-              copied == 2 ? "Kopyalandı" : "Kopyala",
+              copied == 2 ? "Copied" : "Copy",
               systemImage: copied == 2 ? "checkmark" : "doc.on.doc"
             ).font(.system(size: 13, weight: .semibold)).padding(.horizontal, 14).frame(height: 32)
               .foregroundStyle(.white).background(Color.blue, in: Capsule())
@@ -200,7 +201,7 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
     window.backgroundColor = .clear
     window.hasShadow = true
     window.isMovableByWindowBackground = false
-    window.title = "Canlı Translate"
+    window.title = "SS Translate"
     window.isReleasedWhenClosed = false
     window.level = .floating
     window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -219,7 +220,7 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
       return event
     }
     if let other = NSRunningApplication.runningApplications(
-      withBundleIdentifier: "local.canlitranslate.screen"
+      withBundleIdentifier: "local.sstranslate.screen"
     ).first(where: { $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }) {
       other.activate(options: [])
       NSApp.terminate(nil)
@@ -227,31 +228,31 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
     }
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image =
-      NSImage(systemSymbolName: "translate", accessibilityDescription: "Canlı Translate")
-      ?? NSImage(systemSymbolName: "character.bubble", accessibilityDescription: "Canlı Translate")
-    item.button?.toolTip = "Canlı Translate"
+      NSImage(systemSymbolName: "translate", accessibilityDescription: "SS Translate")
+      ?? NSImage(systemSymbolName: "character.bubble", accessibilityDescription: "SS Translate")
+    item.button?.toolTip = "SS Translate"
     let main = NSMenu()
-    let edit = NSMenu(title: "Düzen")
-    let root = NSMenuItem(title: "Düzen", action: nil, keyEquivalent: "")
+    let edit = NSMenu(title: "Edit")
+    let root = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
     main.addItem(root)
     root.submenu = edit
     for (label, action, key) in [
-      ("Kes", "cut:", "x"), ("Kopyala", "copy:", "c"), ("Yapıştır", "paste:", "v"),
-      ("Tümünü seç", "selectAll:", "a"), ("Geri al", "undo:", "z"),
+      ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"),
+      ("Select All", "selectAll:", "a"), ("Undo", "undo:", "z"),
     ] {
       edit.addItem(withTitle: label, action: NSSelectorFromString(action), keyEquivalent: key)
     }
     NSApp.mainMenu = main
     let menu = NSMenu()
     menu.addItem(
-      withTitle: "Alan seç ve çevir     ⌘ \"", action: #selector(capture), keyEquivalent: ""
+      withTitle: "Select area and translate     ⌘ \"", action: #selector(capture), keyEquivalent: ""
     ).target = self
     menu.addItem(
-      withTitle: "macOS ile ekran seç ve çevir", action: #selector(share), keyEquivalent: ""
+      withTitle: "Choose a display with macOS", action: #selector(share), keyEquivalent: ""
     ).target = self
     menu.addItem(.separator())
     menu.addItem(
-      withTitle: "Canlı Translate’ten çık", action: #selector(NSApplication.terminate(_:)),
+      withTitle: "Quit SS Translate", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
     item.menu = menu
     var spec = EventTypeSpec(
@@ -266,7 +267,7 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
       10, UInt32(cmdKey), EventHotKeyID(signature: 0x4341_4E43, id: 1), GetApplicationEventTarget(),
       0, &hot)
     NSLog("Translate handler %d shortcut %d", h, r)
-    if r != 0 || h != 0 { alert("Kısayol kullanılamıyor. Menüden alan seçebilirsin.") }
+    if r != 0 || h != 0 { alert("Shortcut unavailable. Select an area from the menu bar instead.") }
   }
   let speaker = AVSpeechSynthesizer()
   func speak(_ text: String, _ lang: String) {
@@ -292,7 +293,7 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
   func show(_ text: String) {
     guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
       window.orderOut(nil)
-      alert("Okunabilir metin bulunamadı.")
+      alert("No readable text found.")
       return
     }
     let detector = NLLanguageRecognizer()
@@ -400,7 +401,7 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
     }
     if overlays.isEmpty {
       picker.isActive = false
-      alert("Seçilen ekran bulunamadı.")
+      alert("Selected display unavailable.")
     }
   }
   @objc func share() {
@@ -427,7 +428,7 @@ class Delegate: NSObject, NSApplicationDelegate, SCContentSharingPickerObserver 
   func read(_ image: CGImage) {
     present(
       NSHostingView(
-        rootView: ProgressView("Metin okunuyor…").frame(maxWidth: .infinity, maxHeight: .infinity)
+        rootView: ProgressView("Reading text…").frame(maxWidth: .infinity, maxHeight: .infinity)
           .glassEffect(.regular, in: .capsule)), height: 95)
     let original = window.contentView
     DispatchQueue.main.async {
